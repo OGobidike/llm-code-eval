@@ -1,269 +1,399 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Six Tests Passed · llm-code-eval · Francis Obidike</title>
-<meta name="description" content="A small, reproducible evaluation of how two AI models answer Python coding questions, and the hidden test that could never fail.">
+<meta name="claude:search" content="A ten-leaf illustrated case study of llm-code-eval, a small evaluation of how two AI models answer Python coding questions. Readers scroll through painted fantasy scenes, read the findings and numbers, and run an interactive test of a merge_intervals answer. Day and night lighting switch.">
+<meta name="description" content="A small, reproducible evaluation of how two AI models answer Python coding questions, told in ten leaves: the prompts, the hidden tests, the blind grading, and the test that could never fail.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-:root{--bg1:#fff7e8;--bg2:#fde3c6;--bg3:#f7c6a4;--ink:#2a1d12;--soft:#5b4636;--muted:#7d6450;--card:rgba(255,255,255,.66);--card2:rgba(255,255,255,.85);--line:rgba(80,50,20,.16);--gold:#a8691a;--teal:#1b7f64;--rose:#b5372a;--violet:#6b4fd6;--code:#2f2117;--codeink:#fff3df;--star:#b7791f;--hill1:#f1b98f;--hill2:#e9a57a;color-scheme:light}
-:root[data-theme="night"]{--bg1:#0a0f27;--bg2:#171d4b;--bg3:#3b2a62;--ink:#eef0ff;--soft:#c3c9f0;--muted:#99a0d2;--card:rgba(20,24,60,.62);--card2:rgba(30,36,84,.8);--line:rgba(255,255,255,.15);--gold:#f4c86f;--teal:#5fd8b8;--rose:#ff8f8f;--violet:#b9a4ff;--code:#060a22;--codeink:#e6e9ff;--star:#ffffff;--hill1:#2a2358;--hill2:#141a40;color-scheme:dark}
+:root{
+  --ink:#2a2017; --soft:#5a4a39; --muted:#8a7660;
+  --card:rgba(251,245,231,.93); --card2:rgba(243,233,211,.96); --line:rgba(122,92,52,.28);
+  --accent:#0f6767; --gold:#a8701a; --violet:#6a4fb0; --teal:#0f7f74; --bad:#b03a2e; --good:#2f7d3a;
+  --shade:linear-gradient(90deg,rgba(255,248,232,.30),rgba(255,248,232,0) 60%);
+  --vignette:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(40,25,10,.28) 100%);
+  --chip:rgba(255,250,238,.88);
+  color-scheme:light;
+}
+:root[data-theme="night"]{
+  --ink:#f1e8d4; --soft:#cdbfa6; --muted:#9a8d78;
+  --card:rgba(13,19,38,.88); --card2:rgba(20,28,54,.94); --line:rgba(233,180,76,.24);
+  --accent:#6fd3c7; --gold:#e9b44c; --violet:#b9a2ff; --teal:#5fd0c1; --bad:#ff8a7a; --good:#8fdc8a;
+  --shade:linear-gradient(90deg,rgba(5,8,20,.45),rgba(5,8,20,0) 60%);
+  --vignette:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,10,.55) 100%);
+  --chip:rgba(13,19,38,.82);
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:17px/1.65 Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg1);overflow-x:clip}
-.sky{--scroll-hue:0deg;position:fixed;inset:0;z-index:-2;background:radial-gradient(1200px 700px at 85% -10%,var(--bg3),transparent 60%),radial-gradient(900px 600px at 0% 110%,var(--bg3),transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));animation:drift 40s ease-in-out infinite alternate}
-@keyframes drift{0%{filter:hue-rotate(calc(var(--scroll-hue) - 14deg)) saturate(1)}50%{filter:hue-rotate(calc(var(--scroll-hue) + 10deg)) saturate(1.15)}100%{filter:hue-rotate(calc(var(--scroll-hue) + 22deg)) saturate(.95)}}
-.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
-.scene .night-only{opacity:0;transition:opacity .8s}.scene .day-only{opacity:1;transition:opacity .8s}
-:root[data-theme="night"] .scene .night-only{opacity:1}:root[data-theme="night"] .scene .day-only{opacity:0}
-.twinkle{animation:tw 4s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.15}to{opacity:.9}}
-.cloud{animation:float 70s linear infinite}.cloud.c2{animation-duration:100s;animation-delay:-40s}
-@keyframes float{from{transform:translateX(-300px)}to{transform:translateX(1700px)}}
-.comet{animation:comet 48s linear infinite}.comet.k2{animation-duration:66s;animation-delay:-20s}.comet.k3{animation-duration:80s;animation-delay:-50s}
-@keyframes comet{from{transform:translateX(-420px)}to{transform:translateX(1800px)}}
-.lamp{animation:lampglow 3.4s ease-in-out infinite alternate}
-.lamp.l2{animation-delay:.5s}.lamp.l3{animation-delay:1s}.lamp.l4{animation-delay:1.5s}.lamp.l5{animation-delay:2s}
-@keyframes lampglow{from{opacity:.7}to{opacity:1}}
-.hollow{animation:hollow 2.2s ease-in-out infinite}
-@keyframes hollow{0%,100%{opacity:.35}50%{opacity:.9}}
-@media (prefers-reduced-motion:reduce){.sky,.twinkle,.cloud,.comet,.lamp,.hollow{animation:none}}
-header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(18px,env(safe-area-inset-right,0px)) 12px max(18px,env(safe-area-inset-left,0px));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg1) 62%,transparent);border-bottom:1px solid var(--line)}
-.brand{font-weight:600;letter-spacing:.02em}.brand span{color:var(--gold)}
-.toggle{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center}
-main{max-width:980px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right,0px)) 80px max(18px,env(safe-area-inset-left,0px))}
-.kicker{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
-h1{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(2.6rem,7vw,4.7rem);line-height:1.04;margin:14px 0 16px;text-wrap:balance}
-h1 .g{color:var(--gold)}
-h2{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.12;margin:0 0 10px;text-wrap:balance}
-h3{margin:0 0 6px;font-size:1.1rem}
-.hero{padding:72px 0 30px}
-.lede{font-size:1.18rem;color:var(--soft);max-width:64ch}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn{display:inline-block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:15px}
-.btn.primary{border-color:var(--teal);color:var(--teal)}
-section{margin:56px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 24px;backdrop-filter:blur(3px)}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
-.num{border:1.5px solid var(--teal);border-radius:18px;padding:18px;background:var(--card)}
-.num b{display:block;font-size:2.1rem;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
-.num span{display:block;color:var(--soft);font-size:.95rem;margin-top:8px}
-.legend{font-size:.88rem;color:var(--muted);margin-top:12px;max-width:70ch}
-code,.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.9em}
-code{background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 6px;border-radius:6px}
-pre{margin:14px 0 0;background:var(--code);color:var(--codeink);border-radius:16px;padding:16px 18px;overflow-x:auto;font:14.5px/1.6 "JetBrains Mono","DejaVu Sans Mono",monospace;border:1px solid var(--line)}
-pre .k{color:#c9a7ff}pre .f{color:#7fe0c4}pre .n{color:#ffcf7a}pre .c{color:#9aa3c9;font-style:italic}
-.scroll{overflow-x:auto}
-.cmp{width:100%;border-collapse:collapse;font-size:.98rem}
-.cmp th,.cmp td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.cmp th{color:var(--muted);font-weight:600}
-.cmp td.v{font-family:"JetBrains Mono",monospace;font-weight:600;font-variant-numeric:tabular-nums}
-.cmp tr:last-child td{border-bottom:none}
+body{margin:0;font:400 17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#20170f}
+:root[data-theme="night"] body{background:#070b18}
+a{color:var(--accent)}
+code,.mono{font-family:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,monospace;font-size:.9em}
+
+/* the paintings, fixed behind the leaves */
+.stage{position:fixed;inset:0;z-index:0;overflow:hidden}
+.scene{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease;transform:scale(1.02)}
+.scene.on{opacity:1;animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.08) translate(-1.2%,-1%)}}
+.stage::after{content:"";position:absolute;inset:0;background:var(--shade),var(--vignette);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.scene.on{animation:none}.scene{transition:none}html{scroll-behavior:auto}}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+.byline{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.byline b{color:var(--ink);font-weight:600}
+.toggle{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toggle:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* the leaves */
+main{position:relative;z-index:1;padding-bottom:12vh}
+.leaf{min-height:92vh;display:flex;align-items:center;padding-block:10vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.leaf.right{justify-content:flex-end}
+.page{width:100%;max-width:640px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 36px;box-shadow:0 18px 50px rgba(0,0,0,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.leaf.right .page{margin-right:2vw}.leaf.left .page{margin-left:2vw}
+.num{font:600 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num::after{content:"";flex:1;height:1px;background:var(--line)}
+h1,h2,h3{font-family:Lora,Georgia,"Times New Roman",serif;text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(2.1rem,5.4vw,3.4rem);margin-bottom:16px}
+h1 span{display:block;color:var(--gold);font-style:italic}
+h2{font-size:clamp(1.6rem,3.6vw,2.2rem);margin-bottom:12px}
+h3{font-size:1.15rem;margin:0 0 6px}
+p{margin:0 0 14px}
+.lead{font-size:1.1rem}
+.soft{color:var(--soft)}
+.caption{margin-top:18px;padding-top:12px;border-top:1px dashed var(--line);font:italic 500 .95rem/1.5 Lora,Georgia,serif;color:var(--muted)}
+.kicker{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 8px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.stat b{display:block;font:700 1.7rem/1.1 Lora,Georgia,serif;color:var(--gold)}
+.stat span{font-size:.9rem;color:var(--soft)}
+.contents{columns:2;column-gap:24px;margin:18px 0 0;padding-left:22px;font-size:.95rem}
+.contents li{break-inside:avoid;margin-bottom:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{font:600 14px Inter,sans-serif;text-decoration:none;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+:root[data-theme="night"] .btn.primary{color:#06121a}
+.btn[aria-pressed="true"]{background:var(--gold);color:#fff;border-color:transparent}
+:root[data-theme="night"] .btn[aria-pressed="true"]{color:#1a1206}
+.kinds{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:10px}
+.kinds li{background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px}
+.kinds b{color:var(--ink)}
+ol.steps{padding-left:22px;margin:8px 0 14px}
+ol.steps li{margin-bottom:6px}
+.tablewrap{overflow-x:auto;margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:420px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font:600 13px Inter,sans-serif;letter-spacing:.04em;color:var(--soft)}
+td.v{font-family:"JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+td.lead-v{color:var(--gold);font-weight:600}
+pre{background:#14110d;color:#efe6d2;border-radius:12px;padding:14px 16px;overflow-x:auto;font:400 14px/1.55 "JetBrains Mono","DejaVu Sans Mono",monospace;margin:10px 0 14px}
+:root[data-theme="night"] pre{background:#060a16;border:1px solid var(--line)}
+pre .k{color:#f2a65a}pre .f{color:#7fd6ff}pre .n{color:#c3e88d}pre .c{color:#9a8f80;font-style:italic}
+.quote{font:italic 500 1.2rem/1.5 Lora,Georgia,serif;border-left:4px solid var(--gold);padding:6px 0 6px 16px;margin:16px 0}
+.finding{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.finding .n{font:700 1.4rem/1 Lora,serif;color:var(--gold);float:left;margin-right:12px}
+ul.plain{padding-left:20px;margin:8px 0 14px}
+ul.plain li{margin-bottom:6px}
+
 /* the lab */
-.lab{display:grid;gap:16px;margin-top:20px}
-.presets{display:flex;flex-wrap:wrap;gap:10px}
-.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--card2)}
-.own{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.own input{flex:1 1 260px;min-width:0;font:15px "JetBrains Mono",monospace;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.own small{color:var(--muted)}
-.err{color:var(--rose);font-size:.92rem;min-height:1.2em}
-.nl{width:100%;height:auto;display:block}
-.trace{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.trace li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:.96rem}
-.trace .tag{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap;margin-top:2px}
-.tag.app{background:color-mix(in srgb,var(--violet) 18%,transparent);color:var(--violet)}
-.tag.edit{background:color-mix(in srgb,var(--rose) 18%,transparent);color:var(--rose)}
-.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:16px 18px;border-radius:16px;font-weight:600}
-.verdict .e{font-size:1.9rem}
-.verdict.pass{border:2px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,transparent)}
-.verdict.fail{border:2px solid var(--teal);background:color-mix(in srgb,var(--teal) 10%,transparent)}
-.verdict small{display:block;font-weight:500;color:var(--soft);margin-top:2px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.find{display:grid;gap:14px;margin-top:18px}
-.find .card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px}
-.find .n{font-family:Lora,Georgia,serif;font-size:2.2rem;color:var(--gold);line-height:1;text-align:center}
-.find p{margin:4px 0 0;color:var(--soft)}
-ol.steps{margin:16px 0 0;padding-left:1.3em}ol.steps li{margin:8px 0;color:var(--soft)}ol.steps li b{color:var(--ink)}
-.big-quote{font-family:Lora,Georgia,serif;font-size:clamp(1.45rem,3.2vw,2.1rem);line-height:1.28;margin:0}
-.big-quote b{color:var(--gold)}
-ul.limits{margin:10px 0 0;padding-left:1.2em;color:var(--soft)}ul.limits li{margin:6px 0}
-footer{max-width:980px;margin:0 auto;padding:30px max(18px,env(safe-area-inset-right,0px)) 50px max(18px,env(safe-area-inset-left,0px));color:var(--muted);border-top:1px solid var(--line)}
-footer a{color:var(--ink)}
-@media (max-width:560px){.find .card{grid-template-columns:34px minmax(0,1fr)}.hero{padding-top:48px}}
+.lab{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.own{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.own input{flex:1 1 220px;min-width:0;font:400 15px "JetBrains Mono",monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.own small{color:var(--muted);flex-basis:100%}
+.err{color:var(--bad);min-height:1.2em;font-size:.9rem}
+svg.nl{width:100%;height:auto;display:block;margin:6px 0 10px}
+ol.trace{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px;font-size:.93rem}
+ol.trace li{display:flex;gap:10px;align-items:flex-start}
+.tag{font:600 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;border-radius:6px;padding:5px 7px;flex:none;margin-top:2px}
+.tag.app{background:rgba(15,127,116,.15);color:var(--teal)}
+.tag.edit{background:rgba(176,58,46,.15);color:var(--bad)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.after{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.after .mono{display:block;margin-top:6px;word-break:break-word}
+.verdict{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:12px 14px;border:1px solid var(--line);min-width:0}
+.verdict.pass{background:rgba(176,58,46,.10)}
+.verdict.fail{background:rgba(47,125,58,.12)}
+.verdict small{display:block;color:var(--soft);margin-top:4px}
+.verdict .e{font-size:1.3rem;line-height:1}
+
+footer{position:relative;z-index:1;text-align:center;padding:0 16px 40px}
+footer .page{margin:0 auto;max-width:720px}
+@media (min-width:1500px){.page{max-width:680px}}
+.orn{font-size:1.6rem;color:var(--gold);display:block;margin-bottom:6px}
+
+@media (max-width:760px){
+  .leaf,.leaf.right,.leaf.left{justify-content:center;min-height:auto;padding-block:8vh}
+  .leaf.right .page,.leaf.left .page{margin:0}
+  .page{padding:24px 20px}
+  .stats,.two{grid-template-columns:minmax(0,1fr)}
+  .contents{columns:1}
+  body{font-size:16px}
+}
 </style>
 </head>
 <body>
-<div class="sky"></div>
-<svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <defs>
-  <radialGradient id="lampglow"><stop offset="0" stop-color="var(--gold)" stop-opacity=".95"/><stop offset=".35" stop-color="var(--gold)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></radialGradient>
- </defs>
- <g class="night-only" id="stars" fill="var(--star)"></g>
- <g class="night-only"><circle cx="230" cy="150" r="46" fill="#f4f1ff" opacity=".9"/><circle cx="250" cy="138" r="42" fill="var(--bg1)" opacity=".95"/></g>
- <g class="day-only"><circle cx="220" cy="160" r="70" fill="#ffd38a" opacity=".55"/><circle cx="220" cy="160" r="44" fill="#ffc266" opacity=".8"/>
-  <g class="cloud" fill="#fff" opacity=".7"><ellipse cx="0" cy="120" rx="90" ry="26"/><ellipse cx="50" cy="104" rx="60" ry="28"/><ellipse cx="-40" cy="110" rx="50" ry="20"/></g>
-  <g class="cloud c2" fill="#fff" opacity=".55"><ellipse cx="0" cy="230" rx="120" ry="30"/><ellipse cx="60" cy="212" rx="70" ry="30"/></g></g>
- <!-- intervals drifting across the sky like comets: [1,3], [2,6], [5,6] -->
- <g fill="var(--violet)" opacity=".28">
-  <g class="comet"><rect x="0" y="330" width="120" height="10" rx="5"/><circle cx="0" cy="335" r="7"/><circle cx="120" cy="335" r="7"/></g>
-  <g class="comet k2"><rect x="0" y="420" width="240" height="10" rx="5"/><circle cx="0" cy="425" r="7"/><circle cx="240" cy="425" r="7"/></g>
-  <g class="comet k3"><rect x="0" y="250" width="60" height="10" rx="5"/><circle cx="0" cy="255" r="7"/><circle cx="60" cy="255" r="7"/></g>
- </g>
- <!-- the trial gate: six lamps, one for each hidden test on merge_intervals; the sixth is hollow -->
- <g transform="translate(1245 765) scale(.52)" id="gate">
-  <path d="M-250 0 L-250 -300 Q0 -470 250 -300 L250 0" fill="none" stroke="var(--gold)" stroke-opacity=".45" stroke-width="10"/>
-  <path d="M-205 0 L-205 -282 Q0 -420 205 -282 L205 0" fill="none" stroke="var(--gold)" stroke-opacity=".22" stroke-width="4"/>
-  <rect x="-290" y="-40" width="80" height="40" rx="6" fill="var(--gold)" opacity=".3"/><rect x="210" y="-40" width="80" height="40" rx="6" fill="var(--gold)" opacity=".3"/>
- </g>
- <path d="M0 800 C240 740 420 780 640 760 C860 740 1060 790 1440 750 L1440 900 L0 900 Z" fill="var(--hill1)" opacity=".6"/>
- <path d="M0 840 C300 800 520 850 780 820 C1020 795 1220 840 1440 815 L1440 900 L0 900 Z" fill="var(--hill2)" opacity=".8"/>
-</svg>
+<div class="stage" id="stage" aria-hidden="true">
+  <div class="scene" data-scene="1"></div>
+  <div class="scene" data-scene="2"></div>
+  <div class="scene" data-scene="3"></div>
+  <div class="scene" data-scene="4"></div>
+  <div class="scene" data-scene="5"></div>
+</div>
 
 <header class="bar">
- <div class="brand">Francis Obidike <span>·</span> llm-code-eval</div>
- <button class="toggle" id="toggle" type="button" aria-label="Switch day or night"><span id="ticon">☾</span><span id="tlabel">Night</span></button>
+  <div class="byline"><b>Francis Obidike</b> · llm-code-eval</div>
+  <button class="toggle" id="toggle" type="button" aria-label="Switch between day and night"><span id="ticon">☾</span> <span id="tlabel">Night</span></button>
 </header>
 
 <main>
-<section class="hero">
- <div class="kicker">LLM evaluation · two models · hidden tests</div>
- <h1>Six tests passed.<br><span class="g">One could never fail.</span></h1>
- <p class="lede">llm-code-eval is a small, reproducible evaluation of how two AI models answer Python coding questions, graded the way AI-training work is graded: against a written rubric, side by side, blind. Every coding answer is also run against hidden tests, so correctness is checked by execution, not only by reading.</p>
- <p class="lede">This page is for anyone who writes evals or reads leaderboards. It shows how a passing test can still be blind, and how my own reading of the code was wrong until I ran it.</p>
- <div class="links">
-  <a class="btn primary" href="https://github.com/OGobidike/llm-code-eval" target="_blank" rel="noopener">The prompts, tests and grades</a>
-  <a class="btn" href="#lab">Try the blind test</a>
+
+<section class="leaf right" id="leaf-1" data-scene="1" aria-labelledby="h1">
+ <div class="page">
+  <div class="num">Leaf I · The Cover</div>
+  <div class="kicker">LLM evaluation · two models · hidden tests</div>
+  <h1 id="h1">Six tests passed. <span>One could never fail.</span></h1>
+  <p class="lead">llm-code-eval is a small, reproducible evaluation of how two AI models answer Python coding questions, graded the way AI-training work is graded: against a written rubric, side by side, blind. Every coding answer is also run against hidden tests, so correctness is checked by execution, not only by reading.</p>
+  <div class="stats">
+   <div class="stat"><b>18</b><span>original Python prompts, written for this project</span></div>
+   <div class="stat"><b>13</b><span>prompts with hidden pytest suites, run with a time limit</span></div>
+   <div class="stat"><b>8 of 10</b><span>overall scores identical on a blind re-grade a day later</span></div>
+   <div class="stat"><b>0</b><span>responses graded correct while failing tests, or wrong while passing them</span></div>
+  </div>
+  <div class="btns">
+   <a class="btn primary" href="https://github.com/OGobidike/llm-code-eval" target="_blank" rel="noopener">The prompts, tests and grades</a>
+   <a class="btn" href="#leaf-7">Try the test that couldn't fail</a>
+  </div>
+  <ol class="contents" aria-label="The ten leaves">
+   <li><a href="#leaf-1">The Cover</a></li>
+   <li><a href="#leaf-2">The Need</a></li>
+   <li><a href="#leaf-3">The Prompts</a></li>
+   <li><a href="#leaf-4">The Hidden Tests</a></li>
+   <li><a href="#leaf-5">The Blind Sheet</a></li>
+   <li><a href="#leaf-6">Side by Side</a></li>
+   <li><a href="#leaf-7">The Test That Couldn't Fail</a></li>
+   <li><a href="#leaf-8">What Else It Found</a></li>
+   <li><a href="#leaf-9">Checking the Grader</a></li>
+   <li><a href="#leaf-10">The Gold Rewrites</a></li>
+  </ol>
+  <p class="caption">In the painting: two crystal orbs answer the same question side by side, while an apprentice watches.</p>
  </div>
- <div class="nums">
-  <div class="num"><b>18</b><span>original Python prompts, written for this project</span></div>
-  <div class="num"><b>13</b><span>prompts with hidden pytest suites, run with a time limit</span></div>
-  <div class="num"><b>8 / 10</b><span>responses scored the same on a blind re-grade a day later</span></div>
-  <div class="num"><b>0</b><span>responses graded correct while failing tests, or wrong while passing them</span></div>
- </div>
- <p class="legend">Behind this page: a gate with six lamps, one for each hidden test on <code>merge_intervals</code>. The sixth is hollow. It lights for every answer, whatever the answer does.</p>
 </section>
 
-<section>
- <h2>Two models, side by side</h2>
- <p style="color:var(--soft)">GPT-6 (ChatGPT web) and Qwen-3.7 plus (Qwen Chat web), collected in October 2026, each prompt in a fresh chat.</p>
- <div class="card scroll">
- <table class="cmp">
-  <tr><th></th><th>GPT-6</th><th>Qwen-3.7 plus</th></tr>
-  <tr><td>Average overall score (1–5)</td><td class="v">4.61</td><td class="v">4.44</td></tr>
-  <tr><td>Side-by-side wins (9 ties)</td><td class="v">5</td><td class="v">4</td></tr>
-  <tr><td>Responses passing every hidden test</td><td class="v">100%</td><td class="v">92%</td></tr>
-  <tr><td>Correctness</td><td class="v">4.72</td><td class="v">4.72</td></tr>
- </table>
+<section class="leaf right" id="leaf-2" data-scene="1" aria-labelledby="h2-2">
+ <div class="page">
+  <div class="num">Leaf II</div>
+  <h2 id="h2-2">The Need</h2>
+  <p class="lead">A pass rate says how often an answer passed its tests; it doesn't say what a careful reviewer would have marked down, or why.</p>
+  <p>AI-training work grades answers differently. A reviewer scores each answer against written anchors, compares two answers side by side, and writes down the reason for every preference. This project does both at once: every answer is run against hidden tests, and every answer is graded the way a reviewer would grade it.</p>
+  <p>It is for anyone who writes evals or reads leaderboards. It shows how a passing test can still be blind, and how my own reading of the code was wrong until I ran it.</p>
+  <p class="caption">In the painting: the answers are watched before they are judged.</p>
  </div>
 </section>
 
-<section id="lab">
- <h2>The test that couldn't fail</h2>
- <p style="color:var(--soft)">The prompt: merge a list of <code>[start, end]</code> pairs given in any order; touching intervals must merge; <b>don't modify the input list</b>. One of the six hidden tests guards that last rule:</p>
+<section class="leaf left" id="leaf-3" data-scene="2" aria-labelledby="h2-3">
+ <div class="page">
+  <div class="num">Leaf III</div>
+  <h2 id="h2-3">The Prompts</h2>
+  <p class="lead">Eighteen original prompts, written for this project, in six kinds.</p>
+  <ul class="kinds">
+   <li><b>Implement (6):</b> chunking, merging intervals, anagrams, the longest unique substring, duration parsing, flattening.</li>
+   <li><b>Bug fix (5):</b> an empty-list crash, a mutable default argument, a binary search that never ends, mutating a dict while iterating, order-losing dedupe.</li>
+   <li><b>Refactor (2):</b> the behaviour must not change.</li>
+   <li><b>Explain (3):</b> <code>.sort()</code> vs <code>sorted()</code>, time complexity, <code>is</code> vs <code>==</code>.</li>
+   <li><b>Ambiguous (1) and false premise (1):</b> does the model ask, state its assumptions, and correct a wrong premise?</li>
+  </ul>
+  <p>Each prompt went to both models in a fresh chat, and the answers were saved word for word.</p>
+  <p class="caption">In the painting: the prompts are written by hand, and the finished scrolls are sorted into baskets by kind.</p>
+ </div>
+</section>
+
+<section class="leaf left" id="leaf-4" data-scene="2" aria-labelledby="h2-4">
+ <div class="page">
+  <div class="num">Leaf IV</div>
+  <h2 id="h2-4">The Hidden Tests</h2>
+  <p class="lead">Thirteen of the prompts have hidden pytest suites, and every code answer runs against its suite with a time limit.</p>
+  <p>The tests were checked before they checked anything else. Each bug-fix suite fails on the original buggy code, and each refactor suite passes on the original, so the tests measure what they claim to.</p>
+  <p><code>run_tests.py</code> executes the model-written code in a temporary folder, one answer at a time. The pass rates for both models are on Leaf VI.</p>
+  <p class="caption">In the painting: every scroll is pinned up where it can be checked.</p>
+ </div>
+</section>
+
+<section class="leaf left" id="leaf-5" data-scene="4" aria-labelledby="h2-5">
+ <div class="page">
+  <div class="num">Leaf V</div>
+  <h2 id="h2-5">The Blind Sheet</h2>
+  <p class="lead">Each pair of answers goes on a review sheet as Response A and Response B, in random order, so the grader can't tell which model wrote which.</p>
+  <ol class="steps">
+   <li><b>Collected:</b> each prompt goes to both models in a fresh chat, and the answers are saved word for word.</li>
+   <li><b>Run:</b> every code answer runs against its hidden tests, with a time limit.</li>
+   <li><b>Blind:</b> each pair goes on a review sheet as Response A and B in random order.</li>
+   <li><b>Scored</b> 1 to 5 on correctness, instruction following, code quality, and explanation and honesty, plus an overall score, against a rubric with written anchors.</li>
+   <li><b>Compared:</b> each pair gets a preference, a strength and a written rationale.</li>
+   <li><b>Rewritten:</b> the five lowest-scored prompts get gold answers, tested like the originals.</li>
+   <li><b>Re-graded</b> blind a day later on five prompts, with A and B swapped.</li>
+   <li><b>Summarized:</b> scores, win rates, pass rates, grade-versus-test disagreements, position bias and re-grade agreement.</li>
+  </ol>
+  <p class="caption">In the painting: two sealed answers, marked only A and B, weighed by a grader who can't see whose is whose.</p>
+ </div>
+</section>
+
+<section class="leaf left" id="leaf-6" data-scene="4" aria-labelledby="h2-6">
+ <div class="page">
+  <div class="num">Leaf VI</div>
+  <h2 id="h2-6">Side by Side</h2>
+  <p class="lead">Both models were equally correct; GPT-6 was clearer.</p>
+  <p class="soft">GPT-6 (ChatGPT web) and Qwen-3.7 plus (Qwen Chat web), collected in October 2026, each prompt in a fresh chat.</p>
+  <div class="tablewrap">
+   <table>
+    <thead><tr><th scope="col">Measure</th><th scope="col" style="text-align:right">GPT-6</th><th scope="col" style="text-align:right">Qwen-3.7 plus</th></tr></thead>
+    <tbody>
+     <tr><td>Average overall score (1–5)</td><td class="v lead-v">4.61</td><td class="v">4.44</td></tr>
+     <tr><td>Side-by-side wins (9 ties)</td><td class="v lead-v">5</td><td class="v">4</td></tr>
+     <tr><td>Responses passing every hidden test</td><td class="v lead-v">100%</td><td class="v">92%</td></tr>
+     <tr><td>Correctness</td><td class="v">4.72</td><td class="v">4.72</td></tr>
+     <tr><td>Instruction following</td><td class="v">4.78</td><td class="v lead-v">4.83</td></tr>
+     <tr><td>Code quality</td><td class="v lead-v">4.67</td><td class="v">4.44</td></tr>
+     <tr><td>Explanation and honesty</td><td class="v lead-v">4.67</td><td class="v">4.50</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p>Qwen's lower scores came mostly from padding and long detours, such as a lecture on <code>math.fsum</code> and <code>Decimal</code> in answer to a one-line <code>sum()</code> question.</p>
+  <p class="caption">In the painting: the scale only settles once both answers are on it.</p>
+ </div>
+</section>
+
+<section class="leaf left" id="leaf-7" data-scene="3" aria-labelledby="h2-7">
+ <div class="page">
+  <div class="num">Leaf VII</div>
+  <h2 id="h2-7">The Test That Couldn't Fail</h2>
+  <p class="lead">One of the six hidden tests on <code>merge_intervals</code> lights up for every answer, whatever the answer does.</p>
+  <p class="soft">The prompt: merge a list of <code>[start, end]</code> pairs given in any order; touching intervals must merge; <b>don't modify the input list</b>. This test guards that last rule:</p>
 <pre><span class="k">def</span> <span class="f">test_input_not_modified</span>():
     data = [[<span class="n">5</span>, <span class="n">6</span>], [<span class="n">1</span>, <span class="n">2</span>]]
     merge_intervals(data)
     <span class="k">assert</span> data == [[<span class="n">5</span>, <span class="n">6</span>], [<span class="n">1</span>, <span class="n">2</span>]]</pre>
- <p style="color:var(--soft)">Below, a deliberately bad answer runs on any example you pick. It sorts a copy, but appends the caller's own inner lists and then edits them while merging. Watch whether the edit ever happens.</p>
- <div class="card lab">
-  <div class="presets" role="group" aria-label="Examples">
-   <button class="btn" type="button" data-ex="[[5, 6], [1, 2]]" aria-pressed="true">The hidden test's example</button>
-   <button class="btn" type="button" data-ex="[[1, 3], [2, 6]]" aria-pressed="false">A stronger example</button>
+  <p class="soft">Below, a deliberately bad answer runs on any example you pick. It sorts a copy, but appends the caller's own inner lists and then edits them while merging. Watch whether the edit ever happens.</p>
+  <div class="lab">
+   <div class="presets" role="group" aria-label="Examples">
+    <button class="btn" type="button" data-ex="[[5, 6], [1, 2]]" aria-pressed="true">The hidden test's example</button>
+    <button class="btn" type="button" data-ex="[[1, 3], [2, 6]]" aria-pressed="false">A stronger example</button>
+   </div>
+   <form class="own" id="own">
+    <input id="exin" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Your own example" value="[[5, 6], [1, 2]]">
+    <button class="btn" type="submit">Run it</button>
+    <small>Up to 8 pairs, numbers 0 to 20.</small>
+   </form>
+   <div class="err" id="err" role="status"></div>
+   <svg class="nl" id="nl" viewBox="0 0 900 230" role="img" aria-label="The example's intervals on a number line"></svg>
+   <ol class="trace" id="trace"></ol>
+   <div class="two">
+    <div class="after"><div class="kicker" style="margin:0">Caller's list after</div><span class="mono" id="after"></span></div>
+    <div class="verdict" id="verdict" role="status"></div>
+   </div>
   </div>
-  <form class="own" id="own">
-   <input id="exin" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Your own example" value="[[5, 6], [1, 2]]">
-   <button class="btn" type="submit">Run it</button>
-   <small>Up to 8 pairs, numbers 0 to 20.</small>
-  </form>
-  <div class="err" id="err" role="status"></div>
-  <svg class="nl" id="nl" viewBox="0 0 900 230" role="img" aria-label="The example's intervals on a number line"></svg>
-  <ol class="trace" id="trace"></ol>
-  <div class="two">
-   <div class="card" style="padding:14px 16px"><div class="kicker" style="font-size:11px">Caller's list after</div><div class="mono" id="after" style="font-size:1.05rem;margin-top:6px"></div></div>
-   <div class="verdict" id="verdict"></div>
-  </div>
- </div>
 <pre><span class="c"># the bad answer running above, in Python</span>
 <span class="k">def</span> <span class="f">merge_intervals</span>(intervals):
     merged = []
     <span class="k">for</span> iv <span class="k">in</span> <span class="f">sorted</span>(intervals):
         <span class="k">if</span> merged <span class="k">and</span> iv[<span class="n">0</span>] &lt;= merged[-<span class="n">1</span>][<span class="n">1</span>]:
-            merged[-<span class="n">1</span>][<span class="n">1</span>] = <span class="f">max</span>(merged[-<span class="n">1</span>][<span class="n">1</span>], iv[<span class="n">1</span>])  <span class="c"># edits the caller's list</span>
+            <span class="c"># edits the caller's list</span>
+            merged[-<span class="n">1</span>][<span class="n">1</span>] = <span class="f">max</span>(merged[-<span class="n">1</span>][<span class="n">1</span>], iv[<span class="n">1</span>])
         <span class="k">else</span>:
-            merged.append(iv)  <span class="c"># the caller's own list, not a copy</span>
+            <span class="c"># the caller's own list, not a copy</span>
+            merged.append(iv)
     <span class="k">return</span> merged</pre>
- <p style="color:var(--soft)">Run against the real hidden suite, this answer passes all 6 tests. Its example has nothing to merge, so the editing line never runs. An overlapping example like <code>[[1, 3], [2, 6]]</code> makes the edit happen, and the same check catches it.</p>
-</section>
-
-<section class="card">
- <p class="big-quote">I first scored both models 3 out of 5 on correctness, reading their code as editing the caller's lists. <b>Running it showed neither does:</b> both copy each interval. Tests can be blind, and so can a reader.</p>
- <p class="legend" style="margin-top:14px">Both were marked down in the same places, so the comparison between the models doesn't change; the scores above keep the first-round grades.</p>
-</section>
-
-<section>
- <h2>What else it found</h2>
- <div class="find">
-  <div class="card"><div class="n">1</div><div><h3>Equally correct; GPT-6 was clearer</h3><p>Both scored 4.72 on correctness. GPT-6 led on code quality (4.67 vs 4.44) and explanation (4.67 vs 4.50). Qwen's lower scores came mostly from padding, such as a lecture on <code>math.fsum</code> and <code>Decimal</code> for a one-line <code>sum()</code> question.</p></div></div>
-  <div class="card"><div class="n">2</div><div><h3>A right answer with a wrong extra</h3><p>On the dict-mutation fix, Qwen's main answer was right, but it ended with a "new dict" alternative that broke "return the same dict" and failed a hidden test.</p></div></div>
-  <div class="card"><div class="n">3</div><div><h3>Only one model handled the vague request</h3><p>Asked to "clean up phone numbers", Qwen named the ambiguity, stated its assumptions and said what it returns. GPT-6 silently assumed a format. Neither warned that input like <code>"abc"</code> becomes an empty string.</p></div></div>
+  <p>Run against the real hidden suite, this answer passes all 6 tests. The test's example has nothing to merge, so the editing line never runs. An overlapping example like <code>[[1, 3], [2, 6]]</code> makes the edit happen, and the same check catches it.</p>
+  <p class="quote">I first scored both models 3 out of 5 on correctness, reading their code as editing the caller's lists. Running it showed neither does: both copy each interval. Tests can be blind, and so can a reader.</p>
+  <p class="soft">Both were marked down in the same places, so the comparison between the models doesn't change; the scores on Leaf VI keep the first-round grades.</p>
+  <p class="caption">In the painting: six lamps for six hidden tests. The sixth has no flame, yet it shines for every answer.</p>
  </div>
 </section>
 
-<section>
- <h2>How it was graded</h2>
- <ol class="steps">
-  <li><b>Collected:</b> each prompt goes to both models in a fresh chat, and the answers are saved word for word.</li>
-  <li><b>Run:</b> every code answer runs against its hidden tests, with a time limit. Each bug-fix suite fails on the original buggy code, and each refactor suite passes on the original, so the tests measure what they claim to.</li>
-  <li><b>Blind:</b> each pair goes on a review sheet as Response A and B in random order.</li>
-  <li><b>Scored 1–5</b> on correctness, instruction following, code quality, and explanation and honesty, plus an overall score, against a rubric with written anchors.</li>
-  <li><b>Compared:</b> each pair gets a preference, a strength and a written rationale.</li>
-  <li><b>Rewritten:</b> the five lowest-scored prompts get gold answers, tested like the originals.</li>
-  <li><b>Re-graded blind</b> a day later on five prompts, with A and B swapped.</li>
-  <li><b>Summarized:</b> scores, win rates, pass rates, grade-versus-test disagreements, position bias and re-grade agreement.</li>
- </ol>
+<section class="leaf left" id="leaf-8" data-scene="3" aria-labelledby="h2-8">
+ <div class="page">
+  <div class="num">Leaf VIII</div>
+  <h2 id="h2-8">What Else It Found</h2>
+  <p class="lead">Two more findings, from the grading and the hidden tests.</p>
+  <div class="finding"><span class="n">1</span><h3>A right answer with a wrong extra</h3><p>On the dict-mutation fix, Qwen's main answer was right, but it ended with a "new dict" alternative that broke "return the same dict" and failed a hidden test.</p></div>
+  <div class="finding"><span class="n">2</span><h3>Only one model handled the vague request</h3><p>Asked to "clean up phone numbers", Qwen named the ambiguity, stated its assumptions and said what it returns. GPT-6 silently assumed a format. Neither warned that input like <code>"abc"</code> becomes an empty string. It was Qwen's clearest win.</p></div>
+  <p class="caption">In the painting: the lamps that burn are checked as closely as the one that doesn't.</p>
+ </div>
 </section>
 
-<section class="card">
- <h2 style="font-size:1.5rem">Limits, said plainly</h2>
- <ul class="limits">
-  <li>18 prompts, two models and one grader: directional findings, not a benchmark.</li>
-  <li>I wrote the prompts and the tests myself, so they reflect what I chose to check.</li>
-  <li>Response A won only 2 of the 9 decided pairs, which may be a lean toward position B; with this few pairs it could also be chance.</li>
-  <li>To reproduce the numbers, no grading is needed: the responses, grades and blind key are committed. Run <code>python scripts/run_tests.py</code>, then <code>python scripts/summarize.py</code>.</li>
- </ul>
+<section class="leaf left" id="leaf-9" data-scene="4" aria-labelledby="h2-9">
+ <div class="page">
+  <div class="num">Leaf IX</div>
+  <h2 id="h2-9">Checking the Grader</h2>
+  <p class="lead">A day later, five prompts were re-graded blind with A and B swapped: the overall score was identical for 8 of 10 responses, and within one point for all 10.</p>
+  <ul class="plain">
+   <li><b>Preferences:</b> the same on 3 of 5 pairs. The other two moved one step (a tie against a slight preference), and none flipped to the other model.</li>
+   <li><b>Grades against tests:</b> no response was graded correct (4–5) while failing tests, and none was graded wrong (1–2) while passing them.</li>
+   <li><b>Position:</b> Response A won only 2 of the 9 decided pairs, which may be a lean toward position B; with this few pairs it could also be chance.</li>
+  </ul>
+  <p class="soft">For the re-grade, the checklists were written fresh and blind; the scores were then drafted with an AI assistant from those fresh checklists using the rubric anchors, and reviewed by me.</p>
+  <p class="caption">In the painting: the sealed answers are shuffled again before the second weighing.</p>
+ </div>
 </section>
+
+<section class="leaf right" id="leaf-10" data-scene="5" aria-labelledby="h2-10">
+ <div class="page">
+  <div class="num">Leaf X</div>
+  <h2 id="h2-10">The Gold Rewrites</h2>
+  <p class="lead">The five prompts with the lowest-scored responses got gold rewrites: ideal answers, tested like the originals.</p>
+  <p>The gold answer to <code>merge_intervals</code> builds each merged interval as a new list and passes the same six tests. A stronger test would use overlapping input such as <code>[[1, 3], [2, 6]]</code>.</p>
+  <h3>Limits, said plainly</h3>
+  <ul class="plain">
+   <li>18 prompts, two models and one grader: directional findings, not a benchmark.</li>
+   <li>I wrote the prompts and the tests myself, so they reflect what I chose to check.</li>
+  </ul>
+  <h3>Run it yourself</h3>
+  <p>No grading is needed to reproduce the numbers: the responses, grades and blind key are committed. With Python 3.11 or later, run <code>python scripts/run_tests.py</code>, then <code>python scripts/summarize.py</code>. <code>run_tests.py</code> executes model-written code on your machine, so skim each response first.</p>
+  <div class="btns"><a class="btn primary" href="https://github.com/OGobidike/llm-code-eval" target="_blank" rel="noopener">github.com/OGobidike/llm-code-eval</a></div>
+  <p class="caption">In the painting: the finished work goes out the open door, to whoever comes to learn.</p>
+ </div>
+</section>
+
 </main>
 
 <footer>
- <p>Built by <b>Francis Obidike</b>, data engineer, so others can see how AI models handle Python beyond a pass/fail score. Prompts, tests, grades and write-up: <a href="https://github.com/OGobidike/llm-code-eval" target="_blank" rel="noopener">github.com/OGobidike/llm-code-eval</a>.</p>
- <p>Also: <a href="https://ogobidike.github.io/Teleco-Customer-Churn" target="_blank" rel="noopener">the churn audit</a> · <a href="https://ogobidike.github.io/morning-manna-chronicle" target="_blank" rel="noopener">the Morning Manna chronicle</a></p>
+ <div class="page">
+  <span class="orn" aria-hidden="true">❦</span>
+  <p>Built by Francis Obidike, data engineer, so others can see how AI models handle Python beyond a pass/fail score. Prompts, tests, grades and write-up: <a href="https://github.com/OGobidike/llm-code-eval" target="_blank" rel="noopener">github.com/OGobidike/llm-code-eval</a>.</p>
+  <p class="soft" style="margin:0">Also: <a href="https://ogobidike.github.io/Teleco-Customer-Churn" target="_blank" rel="noopener">the churn audit</a> · <a href="https://ogobidike.github.io/morning-manna-chronicle" target="_blank" rel="noopener">the Morning Manna chronicle</a></p>
+  <p class="soft" style="margin:10px 0 0;font-size:.85rem">The paintings were made with AI image tools for this page.</p>
+ </div>
 </footer>
 
 <script>
 (function(){
  var root=document.documentElement,btn=document.getElementById('toggle'),ic=document.getElementById('ticon'),lb=document.getElementById('tlabel');
- function set(t){root.setAttribute('data-theme',t);ic.textContent=t==='night'?'☀':'☾';lb.textContent=t==='night'?'Day':'Night';try{localStorage.setItem('lce-theme',t)}catch(e){}}
+ var scenes=[].slice.call(document.querySelectorAll('.scene')),current=1;
+ function src(n,t){return 'art/'+t+'-'+n+'.jpg'}
+ function paint(n){var t=root.getAttribute('data-theme');var s=scenes[n-1];var want='url("'+src(n,t)+'")';if(s&&s.style.backgroundImage!==want)s.style.backgroundImage=want}
+ function show(n){current=n;scenes.forEach(function(s,i){s.classList.toggle('on',i===n-1)});paint(n);if(n<5)paint(n+1)}
+ function set(t){root.setAttribute('data-theme',t);ic.textContent=t==='night'?'☀':'☾';lb.textContent=t==='night'?'Day':'Night';try{localStorage.setItem('lce-theme',t)}catch(e){}
+  scenes.forEach(function(s){s.style.backgroundImage=''});show(current)}
  var saved=null;try{saved=localStorage.getItem('lce-theme')}catch(e){}
  var q=(location.search.match(/theme=(day|night)/)||[])[1];
  set(q||saved||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'));
  btn.addEventListener('click',function(){set(root.getAttribute('data-theme')==='night'?'day':'night')});
- var NS='http://www.w3.org/2000/svg';
- function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
- var g=document.getElementById('stars'),s=7;function r(){s=(s*9301+49297)%233280;return s/233280}
- for(var i=0;i<170;i++){var c=el('circle',{cx:r()*1440,cy:r()*700,r:(r()*1.6+0.3).toFixed(2)},g);if(i%3===0){c.setAttribute('class','twinkle');c.style.animationDelay=(r()*4).toFixed(2)+'s'}else{c.setAttribute('opacity',(r()*0.5+0.15).toFixed(2))}}
- /* six lamps on the gate */
- var gate=document.getElementById('gate');
- for(var j=0;j<6;j++){var t=-0.84+j*0.336,x=250*Math.sin(t),y=-300-170*Math.cos(t*1.12)+20,h=j===5;
-  el('line',{x1:x,y1:y-34,x2:x,y2:y-8,stroke:'var(--gold)','stroke-opacity':.6,'stroke-width':3},gate);
-  if(h){var hg=el('g',{'class':'hollow'},gate);el('circle',{cx:x,cy:y+16,r:46,fill:'url(#lampglow)',opacity:.5},hg);el('circle',{cx:x,cy:y+16,r:17,fill:'none',stroke:'var(--gold)','stroke-width':4,'stroke-dasharray':'5 5'},hg)}
-  else{var lg=el('g',{'class':'lamp l'+(j+1)},gate);el('circle',{cx:x,cy:y+16,r:58,fill:'url(#lampglow)'},lg);el('circle',{cx:x,cy:y+16,r:17,fill:'var(--gold)'},lg)}}
- var skyEl=document.querySelector('.sky');
- window.addEventListener('scroll',function(){var m=document.documentElement,f=m.scrollTop/Math.max(1,m.scrollHeight-m.clientHeight);skyEl.style.setProperty('--scroll-hue',(f*40)+'deg')},{passive:true});
+ var leaves=[].slice.call(document.querySelectorAll('.leaf'));
+ if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)show(+e.target.getAttribute('data-scene'))})},{rootMargin:'-45% 0px -45% 0px'});
+  leaves.forEach(function(l){io.observe(l)});
+ }else{show(1)}
 
  /* the lab: run the bad answer on an example and show whether the guard can see the edit */
+ var NS='http://www.w3.org/2000/svg';
+ function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
  var nl=document.getElementById('nl'),trace=document.getElementById('trace'),after=document.getElementById('after'),verdict=document.getElementById('verdict'),err=document.getElementById('err'),inp=document.getElementById('exin');
  function fmt(a){return '['+a.map(function(p){return '['+p[0]+', '+p[1]+']'}).join(', ')+']'}
  function parse(txt){var v;try{v=JSON.parse(txt)}catch(e){throw 'Write it like [[1, 3], [2, 6]].'}
@@ -281,7 +411,7 @@ footer a{color:var(--ink)}
  function draw(res){
   var all=res.original,max=Math.max(7,Math.max.apply(null,all.map(function(p){return p[1]}))+1),x0=40,x1=860,toX=function(v){return x0+(x1-x0)*v/max};
   while(nl.firstChild)nl.removeChild(nl.firstChild);
-  el('rect',{x:0,y:0,width:900,height:230,rx:16,fill:'var(--card2)',stroke:'var(--line)'},nl);
+  el('rect',{x:0,y:0,width:900,height:230,rx:16,fill:'var(--card)',stroke:'var(--line)'},nl);
   var ay=190;el('line',{x1:x0,y1:ay,x2:x1,y2:ay,stroke:'var(--muted)','stroke-width':2},nl);
   var step=max>12?2:1;
   for(var v=0;v<=max;v+=step){el('line',{x1:toX(v),y1:ay-6,x2:toX(v),y2:ay+6,stroke:'var(--muted)','stroke-width':2},nl);var tx=el('text',{x:toX(v),y:ay+26,'text-anchor':'middle','font-size':15,fill:'var(--soft)','font-family':'JetBrains Mono,monospace'},nl);tx.textContent=v}
